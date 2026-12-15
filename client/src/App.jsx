@@ -1,10 +1,11 @@
-import Header from "../components/Header";
+import { BrowserRouter } from "react-router-dom";
+import Header from "./components/Header";
 
 const App = () => {
   return (
-    <>
+    <BrowserRouter>
       <Header />
-    </>
+    </BrowserRouter>
   )
 };
 
