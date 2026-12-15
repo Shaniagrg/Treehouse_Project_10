@@ -15,15 +15,16 @@ const app = express();
 
 //configure cors middleware function
 const corsOptions = {
-  origin: 'http://localhost:5173',
-  optionsSuccessStatus: 200 // some legacy browsers (IE11, various SmartTVs) choke on 204
-}
+  origin: "http://localhost:5173",
+  optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
+};
 
 //import user route
 const userRoutes = require("./routes/users");
 //import course route
 const courseRoutes = require("./routes/courses");
 
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // setup morgan which gives us http request logging
