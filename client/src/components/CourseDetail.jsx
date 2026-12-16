@@ -1,11 +1,16 @@
-import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useState, useEffect, useContext } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
+import { UserContext } from "../context/UserContext";
 
 //get details of a particular course selected from the list
 const CourseDetail = () => {
   //useParams reads :id part of URL such as /courses/1 gives us an ID of 1
   const { id } = useParams();
+
+  //read signed in user info
+  const { authUser } = useContext(UserContext);
+  const navigate = useNavigate();
 
   //store the course retuned by the API
   const [course, setCourse] = useState(null);
@@ -24,12 +29,45 @@ const CourseDetail = () => {
         //API returns this course inside an object: { course:{...} }
         const data = await response.json();
         setCourse(data.course);
-      } catch (error) {
-        setError(error.message);
+      } catch (err) {
+        setError(err.message);
       }
     };
     getCourse();
   }, [id]);
+  //sends delete /api/courses/:id with basic auth
+  const handleDelete = async () => {
+    setError("");
+
+    if (!authUser?.emailAddress || !authUser?.password) {
+      setError("You must be signed in to delete course.");
+      return;
+    }
+
+    try {
+      const encodedCredentials = btoa(
+        `${authUser.emailAddress}:${authUser.password}`
+      );
+
+      const response = await fetch(`http://localhost:5000/api/courses/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Basic ${encodedCredentials}`,
+        },
+      });
+
+      if (response.status === 204) {
+        navigate("/");
+      } else if (response.status === 401 || response.status === 403) {
+        setError("You can only delete courses that you own.");
+      } else {
+        throw new Error(`Couldn't delete course ${response.status}`);
+      }
+    } catch (err) {
+      console.error("Delete course error:", err);
+      setError("An error occurred while deleting the course");
+    }
+  };
 
   //show error state if something went wrong
   if (error) {
@@ -59,13 +97,12 @@ const CourseDetail = () => {
     <main>
       <div className="actions--bar">
         <div className="wrap">
-          {/*update will be added later */}
           <Link className="button" to={`/courses/${course.id}/update`}>
             Update Course
           </Link>
 
-          {/*Delete will be added later */}
-          <button className="button" type="button" disabled>
+          {/*Delete added*/}
+          <button className="button" type="button" onClick={handleDelete}>
             Delete Course
           </button>
 
