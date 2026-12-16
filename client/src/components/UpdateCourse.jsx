@@ -98,7 +98,13 @@ const UpdateCourse = () => {
   if (loading) return <p>Loading course .....</p>;
 
   if (!authUser) {
-    return <p>Please sign in to edit course</p>;
+    return 
+    <main>
+      <div className="wrap">
+        <p>Please sign in to edit course</p>
+      </div>
+      
+    </main>
   }
 
   return (

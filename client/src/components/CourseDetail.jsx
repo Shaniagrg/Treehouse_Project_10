@@ -15,8 +15,6 @@ const CourseDetail = () => {
   //store the course retuned by the API
   const [course, setCourse] = useState(null);
 
-  //delete message
-  const [deleteError, setDeleteError] = useState("");
   //store the message if something goes wrong
   const [error, setError] = useState("");
 
@@ -41,7 +39,7 @@ const CourseDetail = () => {
   const handleDelete = async () => {
     setError("");
 
-    if(!window.confirm("Are you sure you want to delete this course?")){
+    if (!window.confirm("Are you sure you want to delete this course?")) {
       return;
     }
     if (!authUser?.emailAddress || !authUser?.password) {
@@ -96,20 +94,29 @@ const CourseDetail = () => {
       </main>
     );
   }
+
   // Read the course Owner name
   const courseOwner = course["User Object"];
+
+  const isOwner = authUser?.id === course.userId;
+
   return (
     <main>
       <div className="actions--bar">
         <div className="wrap">
-          <Link className="button" to={`/courses/${course.id}/update`}>
-            Update Course
-          </Link>
+          {/*update and delete only show to owner */}
+          {isOwner && (
+            <>
+              <Link className="button" to={`/courses/${course.id}/update`}>
+                Update Course
+              </Link>
 
-          {/*Delete added*/}
-          <button className="button" type="button" onClick={handleDelete}>
-            Delete Course
-          </button>
+              {/*Delete added*/}
+              <button className="button" type="button" onClick={handleDelete}>
+                Delete Course
+              </button>
+            </>
+          )}
 
           <Link className="button button-secondary" to="/">
             Return to List
