@@ -15,6 +15,8 @@ const CourseDetail = () => {
   //store the course retuned by the API
   const [course, setCourse] = useState(null);
 
+  //delete message
+  const [deleteError, setDeleteError] = useState("");
   //store the message if something goes wrong
   const [error, setError] = useState("");
 
@@ -39,6 +41,9 @@ const CourseDetail = () => {
   const handleDelete = async () => {
     setError("");
 
+    if(!window.confirm("Are you sure you want to delete this course?")){
+      return;
+    }
     if (!authUser?.emailAddress || !authUser?.password) {
       setError("You must be signed in to delete course.");
       return;
