@@ -1,6 +1,6 @@
 const ValidationErrors = ({ errors }) => {
   //don't display anything if there are no errors
-  if (!errors || errors.lenght === 0) {
+  if (!errors || errors.length === 0) {
     return null;
   }
   return (
