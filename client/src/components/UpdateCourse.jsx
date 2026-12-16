@@ -21,7 +21,7 @@ const UpdateCourse = () => {
 
   //dependencies is id
   useEffect(() => {
-    async function loadCourse() {
+    const loadCourse = async () => {
       try {
         const response = await fetch(`http://localhost:5000/api/courses/${id}`);
 
@@ -48,12 +48,12 @@ const UpdateCourse = () => {
         //turn off loading even when it fails
         setLoading(false);
       }
-    }
+    };
     loadCourse();
   }, [id]);
 
   //runs when we send changes with PUT
-  async function handleSubmit(event) {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setErrors([]);
     try {
@@ -88,12 +88,12 @@ const UpdateCourse = () => {
       if (!response.ok) {
         throw new Error(`Could not update course (${response.status})`);
       }
-      // success 200
+      // success goes back to course detail page
       navigate(`/courses/${id}`);
     } catch (error) {
       setErrors([error.message]);
     }
-  }
+  };
 
   if (loading) return <p>Loading course .....</p>;
 
@@ -106,8 +106,8 @@ const UpdateCourse = () => {
       <div className="wrap">
         <h2>Update Course</h2>
 
-        <ValidationErrors errors={errors}/>
-    
+        <ValidationErrors errors={errors} />
+
         <form onSubmit={handleSubmit}>
           <div className="main--flex">
             <div>

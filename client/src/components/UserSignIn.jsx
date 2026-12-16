@@ -1,6 +1,7 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
+import ValidationErrors from "./ValidationErrors";
 
 const UserSignIn = () => {
   //pull whole actions group
@@ -44,7 +45,7 @@ const UserSignIn = () => {
       <div className="form--centered">
         <h2>Sign In</h2>
 
-        {errorMessage && <p className="validation--errors">{errorMessage}</p>}
+        <ValidationErrors errors={errorMessage ? [errorMessage]: []}/>
         <form onSubmit={handleSubmit}>
           <label htmlFor="emailAddress">Email Address</label>
           <input
