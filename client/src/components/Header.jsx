@@ -26,7 +26,7 @@ const Header = () => {
                 Welcome, {authUser.firstName} {authUser.lastName}!
               </li>
               <li>
-                <Link to={"/"} onClick={handleSignOut}>
+                <Link to="/" onClick={handleSignOut}>
                   Sign Out
                 </Link>
               </li>
