@@ -1,6 +1,7 @@
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
+import ValidationErrors from "./ValidationErrors";
 
 //allow signed in user to create new course via POST
 const CreateCourse = () => {
@@ -74,16 +75,7 @@ const CreateCourse = () => {
       <div className="wrap">
         <h2>Create Course</h2>
 
-        {errors.length > 0 && (
-          <div className="validation--errors">
-            <h3>Validation Errors</h3>
-            <ul>
-              {errors.map((error, index) => (
-                <li key={index}>{error}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <ValidationErrors errors={errors}/>
 
         <form onSubmit={handleSubmit}>
           <div className="main--flex">

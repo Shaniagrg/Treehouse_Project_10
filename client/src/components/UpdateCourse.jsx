@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
+import ValidationErrors from "./ValidationErrors";
 
 const UpdateCourse = () => {
   //allows users to fetch existing course and update via PUT /api/courses/:id
@@ -105,15 +106,8 @@ const UpdateCourse = () => {
       <div className="wrap">
         <h2>Update Course</h2>
 
-        {errors.length > 0 && (
-          <div className="validation--errors">
-            <ul>
-              {errors.map((error, index) => (
-                <li key={index}>{error}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <ValidationErrors errors={errors}/>
+    
         <form onSubmit={handleSubmit}>
           <div className="main--flex">
             <div>
