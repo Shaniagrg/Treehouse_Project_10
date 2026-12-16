@@ -1,81 +1,104 @@
+import { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import ReactMarkdown from "react-markdown";
+
+//get details of a particular course selected from the list
 const CourseDetail = () => {
+  //useParams reads :id part of URL such as /courses/1 gives us an ID of 1
+  const { id } = useParams();
+
+  //store the course retuned by the API
+  const [course, setCourse] = useState(null);
+
+  //store the message if something goes wrong
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const getCourse = async () => {
+      try {
+        const response = await fetch(`http://localhost:5000/api/courses/${id}`);
+
+        if (!response.ok) {
+          throw new Error(`Course not found (${response.status})`);
+        }
+        //API returns this course inside an object: { course:{...} }
+        const data = await response.json();
+        setCourse(data.course);
+      } catch (error) {
+        setError(error.message);
+      }
+    };
+    getCourse();
+  }, [id]);
+
+  //show error state if something went wrong
+  if (error) {
+    return (
+      <main>
+        <div className="wrap">
+          <h2>Course Detail</h2>
+          <p>{error}</p>
+          <Link to="/">Return to List</Link>
+        </div>
+      </main>
+    );
+  }
+  //show loading message while the API response is in flight
+  if (!course) {
+    return (
+      <main>
+        <div className="wrap">
+          <p>Loading course ....</p>
+        </div>
+      </main>
+    );
+  }
+  // Read the course Owner name
+  const courseOwner = course["User Object"];
   return (
     <main>
+      <div className="actions--bar">
+        <div className="wrap">
+          {/*update will be added later */}
+          <Link className="button" to={`/courses/${course.id}/update`}>
+            Update Course
+          </Link>
+
+          {/*Delete will be added later */}
+          <button className="button" type="button" disabled>
+            Delete Course
+          </button>
+
+          <Link className="button button-secondary" to="/">
+            Return to List
+          </Link>
+        </div>
+      </div>
+
       <div className="wrap">
         <h2>Course Detail</h2>
         <form>
           <div className="main--flex">
             <div>
               <h3 className="course--detail--title">Course</h3>
-              <h4 className="course--name">Build a Basic Bookcase</h4>
-              <p>By Joe Smith</p>
+              <h4 className="course--name">{course.title}</h4>
 
-              <p>
-                High-end furniture projects are great to dream about. But unless
-                you have a well-equipped shop and some serious woodworking
-                experience to draw on, it can be difficult to turn the dream
-                into a reality.
-              </p>
+              {courseOwner && (
+                <p>
+                  {courseOwner.firstName} {courseOwner.lastName}
+                </p>
+              )}
 
-              <p>
-                Not every piece of furniture needs to be a museum showpiece,
-                though. Often a simple design does the job just as well and the
-                experience gained in completing it goes a long way toward making
-                the next project even better.
-              </p>
+              {/*ReactMarkdown turns Markdown text into page content*/}
 
-              <p>
-                Our pine bookcase, for example, features simple construction and
-                it's designed to be built with basic woodworking tools. Yet, the
-                finished project is a worthy and useful addition to any room of
-                the house. While it's meant to rest on the floor, you can
-                convert the bookcase to a wall-mounted storage unit by leaving
-                off the baseboard. You can secure the cabinet to the wall by
-                screwing through the cabinet cleats into the wall studs.
-              </p>
-
-              <p>
-                We made the case out of materials available at most
-                building-supply dealers and lumberyards, including 1/2 x 3/4-in.
-                parting strip, 1 x 2, 1 x 4 and 1 x 10 common pine and
-                1/4-in.-thick lauan plywood. Assembly is quick and easy with
-                glue and nails, and when you're done with construction you have
-                the option of a painted or clear finish.
-              </p>
-
-              <p>
-                As for basic tools, you'll need a portable circular saw, hammer,
-                block plane, combination square, tape measure, metal rule, two
-                clamps, nail set and putty knife. Other supplies include glue,
-                nails, sandpaper, wood filler and varnish or paint and shellac.
-              </p>
-
-              <p>
-                The specifications that follow will produce a bookcase with
-                overall dimensions of 10 3/4 in. deep x 34 in. wide x 48 in.
-                tall. While the depth of the case is directly tied to the 1 x 10
-                stock, you can vary the height, width and shelf spacing to suit
-                your needs. Keep in mind, though, that extending the width of
-                the cabinet may require the addition of central shelf supports.
-              </p>
+              <ReactMarkdown>{course.description || ""}</ReactMarkdown>
             </div>
             <div>
               <h3 className="course--detail--title">Estimated Time</h3>
-              <p>14 hours</p>
+              <p>{course.estimatedTime || "Not Provided"}</p>
 
               <h3 className="course--detail--title">Materials Needed</h3>
-              <ul className="course--detail--list">
-                <li>1/2 x 3/4 inch parting strip</li>
-                <li>1 x 2 common pine</li>
-                <li>1 x 4 common pine</li>
-                <li>1 x 10 common pine</li>
-                <li>1/4 inch thick lauan plywood</li>
-                <li>Finishing Nails</li>
-                <li>Sandpaper</li>
-                <li>Wood Glue</li>
-                <li>Wood Filler</li>
-                <li>Minwax Oil Based Polyurethane</li>
-              </ul>
+              <ReactMarkdown>{course.materialsNeeded || ""}</ReactMarkdown>
             </div>
           </div>
         </form>
